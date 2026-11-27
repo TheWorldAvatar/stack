@@ -8,8 +8,8 @@ import java.sql.SQLException;
 import java.sql.SQLWarning;
 import java.sql.Statement;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 import org.postgresql.util.PSQLException;
 import org.postgresql.util.PSQLState;
 
@@ -22,7 +22,7 @@ public class PostGISClientTest {
     public void testCreateBareDatabase() {
         PostGISClient postGISClient = PostGISClient.getInstance();
 
-        Assert.assertThrows(SQLException.class, () -> postGISClient.createBareDatabase(DATABASE,
+        Assertions.assertThrows(SQLException.class, () -> postGISClient.createBareDatabase(DATABASE,
                 new MockStatement(new SQLException(REASON, "123"), 1)));
 
         assertDoesNotThrow(() -> postGISClient.createBareDatabase(DATABASE,

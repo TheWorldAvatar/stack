@@ -3,9 +3,9 @@ package com.cmclinnovations.stack.services.config;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import com.cmclinnovations.stack.clients.utils.JsonHelper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,7 +15,7 @@ public class ServiceConfigTest {
     private static ObjectMapper objectMapper;
     private static ServiceConfig serviceConfig;
 
-    @BeforeClass
+    @BeforeAll
     public static void readFromFile() throws IOException {
         objectMapper = JsonHelper.getMapper();
 
@@ -26,7 +26,7 @@ public class ServiceConfigTest {
 
     @Test
     public void testGetContainerName() {
-        Assert.assertEquals("service1", serviceConfig.getName());
+        Assertions.assertEquals("service1", serviceConfig.getName());
     }
 
 }
