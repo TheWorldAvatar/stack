@@ -5,10 +5,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.attribute.PosixFileAttributes;
 import java.nio.file.attribute.PosixFilePermissions;
 
+import org.apache.commons.lang3.SystemUtils;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -19,6 +22,9 @@ class GeoServerPermissionsTest {
 
     @Test
     void makesMosaicAndParentsGroupWritableWithoutWorldWrite() throws IOException {
+
+        Assumptions.assumeFalse(SystemUtils.IS_OS_WINDOWS, "Posix file permissions not supported on Windows");
+
         Path root = Files.createDirectory(tempDir.resolve("geotiffs"));
         Path mosaic = Files.createDirectories(root.resolve("database/schema/layer"));
         Path nested = Files.createDirectory(mosaic.resolve("nested"));
@@ -52,6 +58,9 @@ class GeoServerPermissionsTest {
 
     @Test
     void doesNotChangeSymlinkTargetsOutsideMosaic() throws IOException {
+
+        Assumptions.assumeFalse(SystemUtils.IS_OS_WINDOWS, "Posix file permissions not supported on Windows");
+
         Path root = Files.createDirectory(tempDir.resolve("geotiffs"));
         Path mosaic = Files.createDirectory(root.resolve("layer"));
         Path outside = Files.writeString(tempDir.resolve("outside"), "unchanged");
@@ -65,6 +74,9 @@ class GeoServerPermissionsTest {
 
     @Test
     void rejectsDirectoriesOutsideVolumeIncludingSymlinks() throws IOException {
+
+        Assumptions.assumeFalse(SystemUtils.IS_OS_WINDOWS, "Method createSymbolicLink in temp dir not supported on Windows");
+
         Path root = Files.createDirectory(tempDir.resolve("geotiffs"));
         Path outside = Files.createDirectory(tempDir.resolve("outside"));
         Path link = Files.createSymbolicLink(root.resolve("link"), outside);
@@ -78,6 +90,6 @@ class GeoServerPermissionsTest {
     void reportsMissingDirectory() throws IOException {
         Path root = Files.createDirectory(tempDir.resolve("geotiffs"));
 
-        assertThrows(IOException.class, () -> GeoServerClient.prepareGeoTiffDirectory(root, root.resolve("missing")));
+        assertThrows(NoSuchFileException.class, () -> GeoServerClient.prepareGeoTiffDirectory(root, root.resolve("missing")));
     }
 }
