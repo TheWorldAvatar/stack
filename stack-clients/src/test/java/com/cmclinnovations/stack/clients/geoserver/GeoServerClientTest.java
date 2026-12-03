@@ -17,10 +17,8 @@ import java.io.InputStreamReader;
 import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -39,6 +37,7 @@ import org.mockserver.model.XmlBody;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import com.cmclinnovations.stack.clients.core.StackClient;
 import com.cmclinnovations.stack.clients.mocks.MockGeoServer;
 import com.cmclinnovations.stack.clients.mocks.MockPostGIS;
 import com.cmclinnovations.stack.clients.mocks.MockServiceWithFileSystem;
@@ -125,8 +124,9 @@ public class GeoServerClientTest {
                 "/rest/workspaces/" + EXISTING_WORKSPACE + "/coveragestores/" + NEW_COVERAGE_STORE
                         + "/external.imagemosaic",
                 200,
-                request().withBody(Path.of("/geotiffs/existing_database/existing_raster_schema/newCoverageStore").toFile()
-                        .toURI().toString()),
+                request().withBody(
+                        Path.of("/geotiffs/existing_database/existing_raster_schema/newCoverageStore").toFile()
+                                .toURI().toString()),
                 response().withBody("<coverageStore></coverageStore>"));
 
         mockGeoServer.addExpectation(POST,
@@ -250,18 +250,8 @@ public class GeoServerClientTest {
         mockGeoServer.addExpectation(PUT, "/rest/layers/" + EXISTING_WORKSPACE + ":" + layerName, 200,
                 request().withBody(createLayerBody));
 
-        UpdatedGSVirtualTableEncoder virtualTable;
-        String sql;
-        if (null != (virtualTable = geoServerVectorSettings.getVirtualTable())
-                && null != (sql = virtualTable.getSql())
-                && sql.startsWith("@")) {
-            moveConfigFileAndRun(sql.replaceAll(".*/", ""), filePath -> geoServerClient
-                    .createPostGISLayer(EXISTING_WORKSPACE, DATABASE_NAME, VECTOR_SCHEMA_NAME, layerName,
-                            geoServerVectorSettings));
-        } else {
-            geoServerClient.createPostGISLayer(EXISTING_WORKSPACE, DATABASE_NAME, VECTOR_SCHEMA_NAME, layerName,
-                    geoServerVectorSettings);
-        }
+        geoServerClient.createPostGISLayer(EXISTING_WORKSPACE, DATABASE_NAME, VECTOR_SCHEMA_NAME, layerName,
+                geoServerVectorSettings);
     }
 
     @Test
@@ -352,10 +342,8 @@ public class GeoServerClientTest {
         mockGeoServer.addExpectation(GET, "/rest/workspaces/" + EXISTING_WORKSPACE + "/styles/" + styleName + ".xml",
                 404);
 
-        moveConfigFileAndRun("point_simplepoint.sld", stylePath -> finishLoadStyle(styleName, stylePath));
-    }
+        Path stylePath = StackClient.STACK_CONFIG_DIR.resolve("point_simplepoint.sld");
 
-    private void finishLoadStyle(String styleName, Path stylePath) {
         Assertions.assertDoesNotThrow(
                 () -> mockGeoServer.addExpectation(POST, "/rest/workspaces/" + EXISTING_WORKSPACE + "/styles", 200,
                         request().withBody(Files.readString(stylePath))));
@@ -365,28 +353,6 @@ public class GeoServerClientTest {
                 .loadStyle(JsonHelper.getMapper().readValue(
                         "{\"name\":\"" + styleName + "\", \"file\":\"" + fileName + "\" }",
                         GeoServerStyle.class), EXISTING_WORKSPACE));
-    }
-
-    private void moveConfigFileAndRun(String filename, Consumer<Path> function) throws IOException {
-        Path configDir = null;
-        Path filePath = null;
-        try (InputStream styleIn = GeoServerClientTest.class.getResourceAsStream(filename)) {
-            configDir = Assertions.assertDoesNotThrow(() -> Files.createDirectories(Path.of("/inputs/config")));
-
-            filePath = configDir.resolve(filename);
-            Files.copy(styleIn, filePath, StandardCopyOption.REPLACE_EXISTING);
-
-            function.accept(filePath);
-
-        } finally {
-            if (null != filePath) {
-                Files.deleteIfExists(filePath);
-            }
-            if (null != configDir) {
-                Files.deleteIfExists(configDir);
-                Files.deleteIfExists(configDir.getParent());
-            }
-        }
     }
 
     @Test

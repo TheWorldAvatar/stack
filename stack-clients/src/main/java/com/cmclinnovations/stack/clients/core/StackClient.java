@@ -1,5 +1,6 @@
 package com.cmclinnovations.stack.clients.core;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 
@@ -28,7 +29,10 @@ public final class StackClient {
     public static final String SCRATCH_DIR = "/stack_scratch";
     public static final String GEOTIFFS_DIR = "/geotiffs";
     public static final String MULTIDIM_GEOSPATIAL_DIR = "/multidim_geospatial";
-    public static final Path STACK_CONFIG_DIR = Path.of("/inputs/config");
+    // "/inputs" for backwards compatibility with existing stacks, "./inputs" for local testing
+    public static final Path STACK_INPUTS_DIR = Path.of(Files.isReadable(Path.of("/inputs")) ? "/inputs" : "./inputs");
+    public static final Path STACK_CONFIG_DIR = STACK_INPUTS_DIR.resolve("config");
+    public static final Path STACK_DATA_DIR = STACK_INPUTS_DIR.resolve("data");
 
     private static final String stackName;
 
