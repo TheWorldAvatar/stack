@@ -2,7 +2,7 @@ package com.github.dockerjava.jaxrs;
 
 import java.net.URI;
 
-import javax.ws.rs.client.Client;
+import jakarta.ws.rs.client.Client;
 
 import org.apache.http.client.config.RequestConfig;
 import org.apache.http.config.Registry;

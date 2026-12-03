@@ -1,6 +1,6 @@
 # First stage: download the Java dependencies and build
 #==================================================================================================
-FROM maven:3.8.3-adoptopenjdk-11 AS builder
+FROM maven:3.10.2-eclipse-temurin-25 AS builder
 
 # Copy in Maven settings templates and credentials 
 COPY docker/credentials /root/credentials
@@ -46,7 +46,7 @@ RUN --mount=type=cache,id=stack-mvn,target=/root/.m2/repository,sharing=locked m
 
 # Second stage: copy the output into a clean image
 #==================================================================================================
-FROM eclipse-temurin:11-jdk AS agent
+FROM eclipse-temurin:25-jdk AS agent
 
 # Copy in the entrypoint script
 COPY docker/entrypoint.sh /entrypoint.sh

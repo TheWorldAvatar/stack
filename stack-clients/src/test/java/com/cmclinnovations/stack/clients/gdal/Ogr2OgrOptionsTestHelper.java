@@ -5,8 +5,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 public class Ogr2OgrOptionsTestHelper extends CommonOptionsTestHelper<Ogr2OgrOptions> {
 
     Ogr2OgrOptionsTestHelper() {
@@ -14,7 +12,7 @@ public class Ogr2OgrOptionsTestHelper extends CommonOptionsTestHelper<Ogr2OgrOpt
     }
 
     @Override
-    protected void configureOptions(ArgsEnum optionEnum, @Nonnull Ogr2OgrOptions options) {
+    protected void configureOptions(ArgsEnum optionEnum, Ogr2OgrOptions options) {
 
         switch (optionEnum) {
             case datasetCreationOptions:

@@ -1,4 +1,9 @@
 services:
-  stack-client:
+  tests:
+    image: ghcr.io/theworldavatar/stack-client:tests
     build:
+      context: .
       target: test
+    volumes:
+      - ./inputs:/inputs
+      - $API_SOCK:/var/run/docker.sock
