@@ -46,7 +46,7 @@ public class DockerClientTest {
 
         com.github.dockerjava.api.DockerClient dockerClient = dockerAPI.getInternalClient();
 
-        if (dockerClient.listImagesCmd().withImageNameFilter(image).exec().isEmpty()) {
+        if (dockerClient.listImagesCmd().withReferenceFilter(image).exec().isEmpty()) {
             // No image with the requested image ID, so try to pull image
             try (PullImageCmd pullImageCmd = dockerClient.pullImageCmd(image)) {
                 pullImageCmd
