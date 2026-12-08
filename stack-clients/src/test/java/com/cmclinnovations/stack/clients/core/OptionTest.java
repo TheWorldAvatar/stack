@@ -1,6 +1,6 @@
 package com.cmclinnovations.stack.clients.core;
 
-import java.net.URL;
+import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -39,7 +39,7 @@ class OptionTest {
     @ParameterizedTest(name = "{index}. {1}: OptionTest/{1}.json -> {2}")
     @MethodSource("getArgs")
     void parseFile(String unused, String name, List<String> expected) {
-        URL jsonFile = OptionTest.class.getResource("OptionTest/" + name + ".json");
+        InputStream jsonFile = OptionTest.class.getResourceAsStream("OptionTest/" + name + ".json");
         ThrowingSupplier<Option> supplier = () -> mapper.readValue(jsonFile, Option.class);
         parseAndCompare(expected, supplier);
     }
@@ -59,7 +59,7 @@ class OptionTest {
 
     @Test
     void arrayOfOptionsFile() {
-        URL jsonFile = OptionTest.class.getResource("OptionTest/arrayOfOptions.json");
+        InputStream jsonFile = OptionTest.class.getResourceAsStream("OptionTest/arrayOfOptions.json");
 
         ThrowingSupplier<List<Option>> supplier = () -> mapper.readValue(jsonFile, new TypeReference<List<Option>>() {
         });

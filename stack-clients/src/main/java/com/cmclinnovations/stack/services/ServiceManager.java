@@ -67,7 +67,8 @@ public final class ServiceManager {
 
     public String loadConfig(URL url) throws IOException {
         String serviceName = FileUtils.getFileNameWithoutExtension(url);
-        serviceConfigs.put(serviceName, objectMapper.readValue(url, ServiceConfig.class));
+        serviceConfigs.put(serviceName,
+                objectMapper.readValue(url.openConnection().getInputStream(), ServiceConfig.class));
         return serviceName;
     }
 
@@ -104,7 +105,7 @@ public final class ServiceManager {
                             .findFirst();
 
                     newServiceConfig = objectMapper
-                            .readValue(configFile.get().toURL(), ServiceConfig.class);
+                            .readValue(configFile.get().toURL().openConnection().getInputStream(), ServiceConfig.class);
 
                 } catch (IOException | URISyntaxException | NoSuchElementException ex) {
                     throw new RuntimeException("Failed to load default service config '" + oldServiceName + "'.", ex);
