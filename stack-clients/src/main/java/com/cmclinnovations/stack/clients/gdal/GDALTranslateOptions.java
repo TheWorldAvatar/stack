@@ -9,6 +9,11 @@ public class GDALTranslateOptions extends GDALOptions<GDALTranslateOptions> {
     }
 
     @Override
+    protected GDALTranslateOptions self() {
+        return this;
+    }
+
+    @Override
     protected void processSRIDs(List<String> allArgs) {
         String sridIn = getSridIn();
         if (null != sridIn) {
