@@ -1,6 +1,8 @@
 package com.cmclinnovations.stack.clients.mocks;
 
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -38,12 +40,12 @@ public class MockHTTPService extends ClientAndServer {
 
     private List<RequestDefinition> expectations = new ArrayList<>();
 
-    protected MockHTTPService() throws MalformedURLException {
+    protected MockHTTPService() throws MalformedURLException, URISyntaxException {
         super(ThreadLocalRandom.current().nextInt(5000, 5500));
 
         Assertions.assertTrue(hasStarted(10, 2, TimeUnit.SECONDS));
 
-        url = new URL("http", "localhost", getPort(), "/");
+        url = new URI("http", null, "localhost", getPort(), "/", null, null).toURL();
     }
 
     public MockServerClient reset() {

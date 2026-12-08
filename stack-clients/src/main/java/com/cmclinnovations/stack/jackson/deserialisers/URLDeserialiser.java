@@ -2,6 +2,7 @@ package com.cmclinnovations.stack.jackson.deserialisers;
 
 import java.io.IOException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -27,7 +28,7 @@ public class URLDeserialiser extends StdDeserializer<URL> {
         JsonNode node = objectCodec.readTree(p);
         String stringUrl = node.asText();
         try {
-            return new URL(stringUrl);
+            return URI.create(stringUrl).toURL();
         } catch (MalformedURLException ex) {
             throw MismatchedInputException.from(p, URL.class, "Invalid URL '" + stringUrl + "'.");
         }

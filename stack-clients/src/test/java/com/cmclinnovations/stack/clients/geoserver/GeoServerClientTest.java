@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.MalformedURLException;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -70,7 +71,7 @@ public class GeoServerClientTest {
     static MockServiceWithFileSystem dummyGeoServerContainer = new MockServiceWithFileSystem("geoserver");
 
     @BeforeAll
-    static void setup() throws MalformedURLException {
+    static void setup() throws MalformedURLException, URISyntaxException {
         mockPostGIS = new MockPostGIS();
         mockPostGIS.addOverride(postGISClientMock -> doNothing().when(postGISClientMock).createDatabase(anyString()));
         mockPostGIS.addOverride(
