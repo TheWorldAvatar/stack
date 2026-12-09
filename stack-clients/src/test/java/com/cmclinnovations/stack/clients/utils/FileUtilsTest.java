@@ -81,7 +81,7 @@ class FileUtilsTest {
 
     @Test
     void listFilesFromJar() throws IOException, URISyntaxException {
-        URL dirURL = new URI("jar", null, FileUtilsTest.class.getResource("files.jar").getPath() + "!/files", null)
+        URL dirURL = new URI("jar:file", null, FileUtilsTest.class.getResource("files.jar").getPath() + "!/files", null)
                 .toURL();
         Collection<URI> expectedURIs = getExpectedURIs(dirURL, List.of("123.csv", "abc.txt"));
         Assertions.assertEquals(expectedURIs, FileUtils.listFiles(dirURL));
@@ -89,7 +89,7 @@ class FileUtilsTest {
 
     @Test
     void listFilesFromJarFiltered() throws IOException, URISyntaxException {
-        URL dirURL = new URI("jar", null, FileUtilsTest.class.getResource("files.jar").getPath() + "!/files", null)
+        URL dirURL = new URI("jar:file", null, FileUtilsTest.class.getResource("files.jar").getPath() + "!/files", null)
                 .toURL();
         Collection<URI> expectedURIs = getExpectedURIs(dirURL, List.of("abc.txt"));
         Assertions.assertEquals(expectedURIs, FileUtils.listFiles(dirURL, ".txt"));
