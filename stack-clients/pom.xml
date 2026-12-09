@@ -65,6 +65,12 @@
         <dependency>
             <groupId>com.github.docker-java</groupId>
             <artifactId>docker-java</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.github.docker-java</groupId>
+                    <artifactId>docker-java-transport-netty</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <!--
         https://mvnrepository.com/artifact/com.github.docker-java/docker-java-transport-httpclient5 -->
