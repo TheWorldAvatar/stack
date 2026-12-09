@@ -529,7 +529,7 @@ public class DockerClient extends BaseClient implements ContainerManager<com.git
                 TarArchiveInputStream tarArchiveInputStream = new TarArchiveInputStream(is)) {
 
             TarArchiveEntry tarArchiveEntry;
-            while (null != (tarArchiveEntry = tarArchiveInputStream.getNextTarEntry())) {
+            while (null != (tarArchiveEntry = tarArchiveInputStream.getNextEntry())) {
                 if (!tarArchiveEntry.isDirectory()) {
                     files.put(remoteDirPath + tarArchiveEntry.getName().replaceFirst("^[^/]*/", ""),
                             tarArchiveInputStream.readAllBytes());
@@ -548,7 +548,7 @@ public class DockerClient extends BaseClient implements ContainerManager<com.git
                 TarArchiveInputStream tarArchiveInputStream = new TarArchiveInputStream(is)) {
 
             TarArchiveEntry tarArchiveEntry;
-            while (null != (tarArchiveEntry = tarArchiveInputStream.getNextTarEntry())) {
+            while (null != (tarArchiveEntry = tarArchiveInputStream.getNextEntry())) {
                 if (!tarArchiveEntry.isDirectory()) {
                     return tarArchiveInputStream.readAllBytes();
                 }

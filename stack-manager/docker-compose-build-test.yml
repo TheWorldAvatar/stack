@@ -1,4 +1,6 @@
 services:
-  stack-manager:
+  tests:
+    image: ghcr.io/theworldavatar/stack-manager:tests
     build:
+      context: .
       target: test

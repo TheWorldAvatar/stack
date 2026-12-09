@@ -19,12 +19,12 @@ import org.apache.hc.client5.http.auth.AuthScope;
 import org.apache.hc.client5.http.auth.UsernamePasswordCredentials;
 import org.apache.hc.client5.http.impl.auth.BasicCredentialsProvider;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
 import org.apache.hc.core5.http.ClassicHttpRequest;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.io.HttpClientResponseHandler;
 import org.apache.hc.core5.http.io.support.ClassicRequestBuilder;
 import org.apache.jena.http.auth.AuthEnv;
 import org.eclipse.rdf4j.sparqlbuilder.core.query.ModifyQuery;
@@ -101,11 +101,11 @@ public class BlazegraphClient extends ClientWithEndpoint<BlazegraphEndpointConfi
 
     private void callRemoteRepositoryManager(String namespace, BaseCmd command, String serviceUrl,
             CloseableHttpClient httpClient) throws Exception {
-        try (CloseableHttpResponse response = httpClient.execute(command.getRequest(serviceUrl))) {
+        httpClient.execute(command.getRequest(serviceUrl), (HttpClientResponseHandler<Void>) response -> {
             switch (response.getCode()) {
                 case HttpStatus.SC_CREATED: // Namespace created successfully
                 case HttpStatus.SC_OK: // Namespace removed successfully
-                    return;
+                    break;
                 case HttpStatus.SC_CONFLICT: // Namespace already exists error
                     logger.warn("Namespace '{}' already exists.", namespace);
                     break;
@@ -116,7 +116,9 @@ public class BlazegraphClient extends ClientWithEndpoint<BlazegraphEndpointConfi
                     throw new RuntimeException(generateMessage(namespace, command, serviceUrl)
                             + " Response code: " + response.getCode() + ". Reason: " + response.getReasonPhrase());
             }
-        }
+            return null;
+        });
+
     }
 
     public void runRules(RemoteStoreClient remoteStoreClient, List<Path> ruleFiles) {

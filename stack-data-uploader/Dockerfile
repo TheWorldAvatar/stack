@@ -1,6 +1,6 @@
 # First stage: download the Java dependencies and build
 #==================================================================================================
-FROM maven:3.8.3-adoptopenjdk-11 AS builder
+FROM dhi.io/maven:3-jdk25-alpine3.23-dev AS builder
 
 # Copy in Maven settings templates and credentials 
 COPY docker/credentials /root/credentials
@@ -33,13 +33,13 @@ FROM builder AS test
 
 RUN --mount=type=cache,id=stack-mvn,target=/root/.m2/repository2,sharing=locked mkdir -p /root/.m2/repository && cp -r /root/.m2/repository2/* /root/.m2/repository
 
-CMD ["mvn", "test"]
+CMD ["test"]
 
 #==================================================================================================
 
 # Second stage: copy the output into a clean image
 #==================================================================================================
-FROM eclipse-temurin:11-jdk AS agent
+FROM dhi.io/eclipse-temurin:25-alpine3.23 AS agent
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

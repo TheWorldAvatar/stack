@@ -5,8 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -17,7 +15,7 @@ import com.cmclinnovations.stack.clients.core.StackClient;
 
 class CommonOptionsTest {
 
-    private static final @Nonnull CommonOptionsTestHelper<@Nonnull MockCommonOptions> TEST_HELPER = new CommonOptionsTestHelper<>(
+    private static final CommonOptionsTestHelper<MockCommonOptions> TEST_HELPER = new CommonOptionsTestHelper<>(
             MockCommonOptions.TEST_COMMAND, MockCommonOptions.class);
 
     @ParameterizedTest

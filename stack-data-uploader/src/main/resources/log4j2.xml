@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-    Both log4j-slf4j-impl (direct) and logback-classic (transitive) are on the
-    classpath, so the SLF4J binding that wins is not deterministic. This mirrors
-    logback.xml so stdout is INFO-level either way. See also logback.xml.
--->
 <Configuration name="StackDataUploader" status="WARN">
     <Appenders>
         <Console name="Console" target="SYSTEM_OUT">

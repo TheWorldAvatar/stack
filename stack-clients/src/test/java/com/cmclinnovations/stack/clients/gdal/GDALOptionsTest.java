@@ -2,14 +2,12 @@ package com.cmclinnovations.stack.clients.gdal;
 
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class GDALOptionsTest {
 
-    private static final @Nonnull GDALOptionsTestHelper<@Nonnull MockGDALOptions> TEST_HELPER = new GDALOptionsTestHelper<>(
+    private static final GDALOptionsTestHelper<MockGDALOptions> TEST_HELPER = new GDALOptionsTestHelper<>(
             MockGDALOptions.TEST_COMMAND, MockGDALOptions.class);
 
     @ParameterizedTest

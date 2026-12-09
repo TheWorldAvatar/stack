@@ -6,4 +6,9 @@ public class MockGDALOptions extends GDALOptions<MockGDALOptions> {
     public MockGDALOptions() {
         super(TEST_COMMAND);
     }
+
+    @Override
+    protected MockGDALOptions self() {
+        return this;
+    }
 }

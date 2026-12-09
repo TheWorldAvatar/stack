@@ -2,13 +2,11 @@ package com.cmclinnovations.stack.clients.gdal;
 
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class Ogr2OgrOptionsTest {
-    private static final @Nonnull Ogr2OgrOptionsTestHelper TEST_HELPER = new Ogr2OgrOptionsTestHelper();
+    private static final Ogr2OgrOptionsTestHelper TEST_HELPER = new Ogr2OgrOptionsTestHelper();
 
     @ParameterizedTest
     @EnumSource(value = ArgsEnum.class, names = { "datasetCreationOptions", "datasetCreationOptionsFile" })

@@ -4,21 +4,19 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
     <groupId>com.cmclinnovations</groupId>
     <artifactId>stack-manager</artifactId>
-    <version>1.61.1</version>
+    <version>2.0.0-update-3rd-party-images-SNAPSHOT</version>
     <name>Stack Manager</name>
     <url>https://theworldavatar.io</url>
+
     <parent>
-        <groupId>uk.ac.cam.cares.jps</groupId>
-        <artifactId>jps-parent-pom</artifactId>
-        <version>2.3.2</version>
+        <groupId>io.theworldavatar</groupId>
+        <artifactId>theworldavatar-bom</artifactId>
+        <version>2.0.6-SNAPSHOT</version>
     </parent>
-    <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
-        <maven.compiler.release>11</maven.compiler.release>
-    </properties>
+
     <!-- Repository locations to fetch from -->
     <repositories>
         <repository>
@@ -26,26 +24,35 @@
             <name>The World Avatar Maven Repository</name>
             <url>https://maven.pkg.github.com/TheWorldAvatar/*</url>
         </repository>
+        <repository>
+            <id>GeoSolutions</id>
+            <name>GeoSolutions repository</name>
+            <url>https://maven.geo-solutions.it/</url>
+        </repository>
     </repositories>
+
+    <!-- Repository locations to deploy to -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>The World Avatar stack Maven Repository</name>
+            <url>https://maven.pkg.github.com/TheWorldAvatar/stack/</url>
+        </repository>
+        <snapshotRepository>
+            <id>github</id>
+            <name>The World Avatar stack Maven Repository</name>
+            <url>https://maven.pkg.github.com/TheWorldAvatar/stack/</url>
+        </snapshotRepository>
+    </distributionManagement>
+
     <dependencies>
         <dependency>
             <groupId>com.cmclinnovations</groupId>
             <artifactId>stack-clients</artifactId>
-            <version>1.61.1</version>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.logging.log4j</groupId>
-            <artifactId>log4j-slf4j-impl</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
+            <version>${project.version}</version>
         </dependency>
     </dependencies>
+
     <build>
         <plugins>
             <plugin>
@@ -72,20 +79,6 @@
                 target directory. -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>copy-jar-dependencies</id>
-                        <phase>prepare-package</phase>
-                        <goals>
-                            <goal>copy-dependencies</goal>
-                        </goals>
-                        <configuration>
-                            <includeScope>runtime</includeScope>
-                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
-                            <useRepositoryLayout>true</useRepositoryLayout>
-                        </configuration>
-                    </execution>
-                </executions>
             </plugin>
         </plugins>
     </build>
