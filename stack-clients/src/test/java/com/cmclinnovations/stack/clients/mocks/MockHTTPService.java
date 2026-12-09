@@ -40,12 +40,16 @@ public class MockHTTPService extends ClientAndServer {
 
     private List<RequestDefinition> expectations = new ArrayList<>();
 
-    protected MockHTTPService() throws MalformedURLException, URISyntaxException {
+    protected MockHTTPService() {
         super(ThreadLocalRandom.current().nextInt(5000, 5500));
 
         Assertions.assertTrue(hasStarted(10, 2, TimeUnit.SECONDS));
 
-        url = new URI("http", null, "localhost", getPort(), "/", null, null).toURL();
+        try {
+            url = new URI("http", null, "localhost", getPort(), "/", null, null).toURL();
+        } catch (MalformedURLException | URISyntaxException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public MockServerClient reset() {

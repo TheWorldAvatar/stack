@@ -59,26 +59,23 @@ public class GeoServerClientTest {
     private static final String NEW_POSTGIS_STORE = "newPostgresStore";
 
     @AutoClose("stop")
-    public static MockGeoServer mockGeoServer;
+    public static final MockGeoServer mockGeoServer = new MockGeoServer();
     @AutoClose
-    public static MockPostGIS mockPostGIS;
+    public static final MockPostGIS mockPostGIS = new MockPostGIS();
 
-    public static GeoServerClient geoServerClient;
+    public static final GeoServerClient geoServerClient = GeoServerClient.getInstance();
 
-    static ObjectMapper jsonMapper = JsonHelper.getMapper();
+    static final ObjectMapper jsonMapper = JsonHelper.getMapper();
 
     @Container
     static MockServiceWithFileSystem dummyGeoServerContainer = new MockServiceWithFileSystem("geoserver");
 
     @BeforeAll
     static void setup() throws MalformedURLException, URISyntaxException {
-        mockPostGIS = new MockPostGIS();
         mockPostGIS.addOverride(postGISClientMock -> doNothing().when(postGISClientMock).createDatabase(anyString()));
         mockPostGIS.addOverride(
                 postGISClientMock -> doNothing().when(postGISClientMock).createSchema(anyString(), anyString()));
 
-        mockGeoServer = new MockGeoServer();
-        geoServerClient = GeoServerClient.getInstance();
     }
 
     @BeforeEach
