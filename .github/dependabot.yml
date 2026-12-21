@@ -1,9 +1,10 @@
-# To get started with Dependabot version updates, you'll need to specify which
-# package ecosystems to update and where the package manifests are located.
-# Please see the documentation for all configuration options:
-# https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
-
 version: 2
+registries:
+  twa-baselib:
+    type: maven-repository
+    url: https://maven.pkg.github.com/TheWorldAvatar/baselib
+    username: ${{secrets.MAVEN_USERNAME}}
+    password: ${{secrets.MAVEN_PASSWORD}}
 # Following guidance at https://dev.developer-portal.service.justice.gov.uk/guidelines/dependabot-guidelines
 updates:
   - package-ecosystem: "github-actions"
@@ -19,8 +20,7 @@ updates:
       - "/stack-data-uploader"
       - "/stack-manager"
     registries: 
-      - "https://maven.pkg.github.com/TheWorldAvatar/*"
-      - "https://maven.geo-solutions.it/"
+      - "twa-baselib"
     schedule:
       interval: "daily"
     cooldown:
