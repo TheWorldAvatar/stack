@@ -70,6 +70,10 @@
                     <groupId>com.github.docker-java</groupId>
                     <artifactId>docker-java-transport-netty</artifactId>
                 </exclusion>
+                <exclusion>
+                    <groupId>com.github.docker-java</groupId>
+                    <artifactId>docker-java-transport-jersey</artifactId>
+                </exclusion>
             </exclusions>
         </dependency>
         <!--
@@ -77,6 +81,15 @@
         <dependency>
             <groupId>com.github.docker-java</groupId>
             <artifactId>docker-java-transport-httpclient5</artifactId>
+        </dependency>
+        <!-- Jersey connector backed by Apache HttpClient 5, used by the Podman API client -->
+        <dependency>
+            <groupId>org.glassfish.jersey.connectors</groupId>
+            <artifactId>jersey-apache5-connector</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jersey.inject</groupId>
+            <artifactId>jersey-hk2</artifactId>
         </dependency>
         <dependency>
             <groupId>it.geosolutions</groupId>
