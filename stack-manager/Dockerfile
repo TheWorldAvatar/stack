@@ -41,16 +41,10 @@ CMD ["test"]
 #==================================================================================================
 FROM dhi.io/eclipse-temurin:25-alpine3.23 AS agent
 
-# Copy in the entrypoint script
-COPY docker/entrypoint.sh /entrypoint.sh
-
 WORKDIR /app
 
 # Copy the downloaded dependencies from the builder
-COPY --from=builder /root/code/target/lib /app/lib
+COPY --link --from=builder /root/code/target/lib /app/lib
 
-# Port for Java debugging
-EXPOSE 5005
-
-# Run the entrypoint script
-ENTRYPOINT ["/entrypoint.sh"]
+# Run Java
+ENTRYPOINT ["java", "-jar", "/app/lib/stack-manager.jar"]

@@ -41,28 +41,3 @@ CMD ["test"]
 FROM builder AS deploy
 
 RUN --mount=type=cache,id=stack-mvn,target=/root/.m2/repository,sharing=locked mvn deploy -DskipTests
-
-#==================================================================================================
-
-# Second stage: copy the output into a clean image
-#==================================================================================================
-FROM dhi.io/eclipse-temurin:25-alpine3.23 AS agent
-
-# Copy in the entrypoint script
-COPY docker/entrypoint.sh /entrypoint.sh
-
-WORKDIR /app
-
-# Copy the downloaded dependencies from the builder
-COPY --from=deploy /root/code/target/*.jar /app
-# Copy the downloaded dependencies from the builder
-COPY --from=deploy /root/code/target/lib /app/lib
-
-# Copy the main jar from the builder
-COPY --from=builder /root/code/target/stack-clients*.jar /app
-
-# Port for Java debugging
-EXPOSE 5005
-
-# Run the entrypoint script
-ENTRYPOINT ["/entrypoint.sh"]

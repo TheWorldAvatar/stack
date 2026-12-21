@@ -13,11 +13,17 @@ services:
       - label=disable
     volumes:
       - scratch:/stack_scratch:z
-      - $API_SOCK:/var/run/docker.sock
+      - $API_SOCK:/var/run/docker.sock:z
+      - ./inputs/data:/inputs/data
+      - ./inputs/config:/inputs/config
     networks:
       - stack
     labels:
       - "com.docker.compose.project=${STACK_NAME}"
+    secrets:
+      - blazegraph_password
+      - postgis_password
+      - geoserver_password
 
 volumes:
   scratch:

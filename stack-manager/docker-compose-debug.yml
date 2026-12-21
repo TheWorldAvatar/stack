@@ -1,6 +1,12 @@
 services:
   stack-manager:
     environment:
-      - "JAVA_OPTS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005"
-    ports:
-      - "${DEBUG_PORT}:5005"
+      entrypoint:
+        [
+          "java",
+          "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=*:5005",
+          "-jar",
+          "/app/lib/stack-manager.jar",
+        ]
+      ports:
+        - "${DEBUG_PORT}:5005"

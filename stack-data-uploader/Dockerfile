@@ -39,25 +39,20 @@ CMD ["test"]
 
 # Second stage: copy the output into a clean image
 #==================================================================================================
-FROM dhi.io/eclipse-temurin:25-alpine3.23 AS agent
+FROM dhi.io/eclipse-temurin:25-jdk-debian13-dev AS agent
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     gdal-bin \
     postgresql-client \
     postgis \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy in the entrypoint script
-COPY docker/entrypoint.sh /entrypoint.sh
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s $(find / -name psql) /usr/bin/psql
 
 WORKDIR /app
 
 # Copy the downloaded dependencies from the builder
-COPY --from=builder /root/code/target/lib /app/lib
+COPY --link --from=builder /root/code/target/lib /app/lib
 
-# Port for Java debugging
-EXPOSE 5005
-
-# Run the entrypoint script
-ENTRYPOINT ["/entrypoint.sh"]
+# Run Java
+ENTRYPOINT ["java", "-jar", "/app/lib/stack-data-uploader.jar"]

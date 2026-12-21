@@ -54,6 +54,7 @@
     </dependencies>
 
     <build>
+        <finalName>${project.artifactId}</finalName>
         <plugins>
             <plugin>
                 <!-- This plugin edits the manifest file that goes inside the .jar file -->
