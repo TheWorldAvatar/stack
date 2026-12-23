@@ -1,4 +1,4 @@
 services:
   stack-manager:
-    image: ghcr.io/theworldavatar/stack-manager:2.0.0-update-3rd-party-images-SNAPSHOT
+    image: ghcr.io/theworldavatar/stack-manager:2.0.0
       
