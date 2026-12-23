@@ -39,15 +39,14 @@ CMD ["test"]
 
 # Second stage: copy the output into a clean image
 #==================================================================================================
-FROM dhi.io/eclipse-temurin:25-jdk-debian13-dev AS agent
+FROM eclipse-temurin:25-jre AS agent
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
     gdal-bin \
     postgresql-client \
     postgis \
-    && rm -rf /var/lib/apt/lists/* \
-    && ln -s $(find / -name psql) /usr/bin/psql
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
