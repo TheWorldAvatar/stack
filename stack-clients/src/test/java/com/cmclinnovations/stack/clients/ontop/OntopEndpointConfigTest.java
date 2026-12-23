@@ -45,7 +45,7 @@ class OntopEndpointConfigTest {
     @ParameterizedTest
     @MethodSource("getArgsForReadTests")
     void testReadConfig(String fileName, String name, String hostname, String port, String url) throws IOException {
-        OntopEndpointConfig config = mapper.readValue(OntopEndpointConfigTest.class.getResource(fileName),
+        OntopEndpointConfig config = mapper.readValue(OntopEndpointConfigTest.class.getResourceAsStream(fileName),
                 OntopEndpointConfig.class);
 
         Assertions.assertEquals(name, config.getName());

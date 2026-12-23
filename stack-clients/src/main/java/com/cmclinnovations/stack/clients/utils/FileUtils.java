@@ -111,7 +111,7 @@ public final class FileUtils {
 
                 jarPath = extractedJarPath.toString();
                 path = urlComponents[2].replaceFirst("^/?(.*?)/?$", "$1/");
-                dirURL = new URL("jar:" + extractedJarPath.toUri().toURL().toString() + "!/" + path);
+                dirURL = URI.create("jar:" + extractedJarPath.toUri().toURL().toString() + "!/" + path).toURL();
             }
         }
         String cleanedDirURL = dirURL.toString().replaceFirst("^(.*?)/?$", "$1/");

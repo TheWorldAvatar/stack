@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import com.cmclinnovations.stack.clients.core.EndpointConfig;
 import com.cmclinnovations.stack.clients.core.StackClient;
 import com.cmclinnovations.stack.clients.rdf4j.ExternalEndpointConfig;
@@ -36,7 +34,7 @@ public class DockerConfigHandler {
         }
     }
 
-    public static final <E extends @Nonnull EndpointConfig> void writeEndpointConfig(E endpointConfig) {
+    public static final <E extends EndpointConfig> void writeEndpointConfig(E endpointConfig) {
         String endpointName = endpointConfig.getName();
         Path configFilePath = configsDir.resolve(endpointName);
 

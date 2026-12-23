@@ -10,6 +10,11 @@ public class MockCommonOptions extends CommonOptions<MockCommonOptions> {
         super(TEST_COMMAND);
     }
 
+    @Override
+    protected MockCommonOptions self() {
+        return this;
+    }
+
     protected final String[] generateCommand(String source, String destination, String... extraArgs) {
 
         List<String> args = new ArrayList<>(2 * extraArgs.length);

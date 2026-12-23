@@ -3,15 +3,13 @@ package com.cmclinnovations.stack.clients.gdal;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 class GDALTranslateOptionsTest {
 
-    private static final @Nonnull GDALTranslateOptionsTestHelper TEST_HELPER = new GDALTranslateOptionsTestHelper();
+    private static final GDALTranslateOptionsTestHelper TEST_HELPER = new GDALTranslateOptionsTestHelper();
 
     @ParameterizedTest
     @EnumSource(value = ArgsEnum.class, names = { "trivial", "trivialFile" })

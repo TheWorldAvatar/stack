@@ -6,8 +6,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 
 public class CommonOptionsTestHelper<T extends CommonOptions<T>> extends BaseOptionsTestHelper<T> {
@@ -26,7 +24,7 @@ public class CommonOptionsTestHelper<T extends CommonOptions<T>> extends BaseOpt
     }
 
     @Override
-    protected void configureOptions(ArgsEnum optionEnum, @Nonnull T options) {
+    protected void configureOptions(ArgsEnum optionEnum, T options) {
         switch (optionEnum) {
             case sridIn:
                 options.setSridIn(CommonOptionsTestHelper.SRID_IN);
@@ -62,7 +60,7 @@ public class CommonOptionsTestHelper<T extends CommonOptions<T>> extends BaseOpt
                 .collect(Collectors.toList());
     }
 
-    protected void checkCommand(@Nonnull T options, List<String> expected) {
+    protected void checkCommand(T options, List<String> expected) {
         List<String> actual = List.of(options.generateCommandInternal(new ArrayList<>(),
                 CommonOptionsTestHelper.TEST_SOURCE,
                 CommonOptionsTestHelper.TEST_DESTINATION));

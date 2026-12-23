@@ -1,6 +1,6 @@
 # First stage: download the Java dependencies and build
 #==================================================================================================
-FROM maven:3.8.3-adoptopenjdk-11 AS builder
+FROM dhi.io/maven:3-jdk25-alpine3.23-dev AS builder
 
 # Copy in Maven settings templates and credentials 
 COPY docker/credentials /root/credentials
@@ -36,33 +36,8 @@ RUN --mount=type=cache,id=stack-mvn,target=/root/.m2/repository2,sharing=locked 
 ENV TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 ENV TESTCONTAINERS_HOST_OVERRIDE=host.docker.internal
 
-CMD ["mvn", "test"]
+CMD ["test"]
 
 FROM builder AS deploy
 
 RUN --mount=type=cache,id=stack-mvn,target=/root/.m2/repository,sharing=locked mvn deploy -DskipTests
-
-#==================================================================================================
-
-# Second stage: copy the output into a clean image
-#==================================================================================================
-FROM eclipse-temurin:11-jdk AS agent
-
-# Copy in the entrypoint script
-COPY docker/entrypoint.sh /entrypoint.sh
-
-WORKDIR /app
-
-# Copy the downloaded dependencies from the builder
-COPY --from=deploy /root/code/target/*.jar /app
-# Copy the downloaded dependencies from the builder
-COPY --from=deploy /root/code/target/lib /app/lib
-
-# Copy the main jar from the builder
-COPY --from=builder /root/code/target/stack-clients*.jar /app
-
-# Port for Java debugging
-EXPOSE 5005
-
-# Run the entrypoint script
-ENTRYPOINT ["/entrypoint.sh"]

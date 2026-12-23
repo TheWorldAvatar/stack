@@ -9,11 +9,21 @@ services:
       - "STACK_NAME=${STACK_NAME}"
       - "EXECUTABLE=${EXECUTABLE}"
       - "API_SOCK=${API_SOCK}"
+      - "EXTERNAL_PORT=${EXTERNAL_PORT-3838}"
+      - "STACK_BASE_DIR=${STACK_BASE_DIR}"
     security_opt:
       - label=disable
+    user: "0"
     volumes:
       - scratch:/stack_scratch:z
-      - $API_SOCK:/var/run/docker.sock
+      - $API_SOCK:/var/run/docker.sock:z
+      - jdbc_drivers:/jdbc
+      - ./inputs/data:/inputs/data
+      - ./inputs/config:/inputs/config
+      # Add secret files here as Docker compose doesn't handle "secrets" well
+      # Ensure all secret files are mapped to the /run/secrets/ directory
+      # and are read only inside the container (add ":ro" on the end)
+      - ./inputs/secrets:/run/secrets:ro
     networks:
       - stack
     labels:

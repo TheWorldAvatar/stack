@@ -13,8 +13,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import com.cmclinnovations.stack.clients.core.EndpointConfig;
 import com.cmclinnovations.stack.clients.core.StackClient;
 import com.cmclinnovations.stack.clients.docker.DockerClient;
@@ -190,7 +188,7 @@ public class ContainerService extends AbstractService {
         return dockerClient.configExists(configName);
     }
 
-    private <E extends @Nonnull EndpointConfig> void writeEndpointConfig(E endpointConfig) {
+    private <E extends EndpointConfig> void writeEndpointConfig(E endpointConfig) {
         DockerConfigHandler.writeEndpointConfig(endpointConfig);
     }
 

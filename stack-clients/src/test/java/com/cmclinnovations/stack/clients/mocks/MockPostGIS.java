@@ -4,8 +4,6 @@ import static org.mockito.Mockito.mockStatic;
 
 import java.util.function.Consumer;
 
-import javax.annotation.Nonnull;
-
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
@@ -15,7 +13,7 @@ import com.cmclinnovations.stack.clients.postgis.PostGISEndpointConfig;
 
 public class MockPostGIS {
 
-    private final MockedStatic<@Nonnull PostGISClient> postGISClientFactoryMock;
+    private final MockedStatic<PostGISClient> postGISClientFactoryMock;
 
     private final PostGISClient postGISClientMock;
 

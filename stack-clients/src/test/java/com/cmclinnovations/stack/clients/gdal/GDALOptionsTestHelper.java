@@ -5,8 +5,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 
 public class GDALOptionsTestHelper<T extends GDALOptions<T>> extends CommonOptionsTestHelper<T> {
@@ -15,7 +13,7 @@ public class GDALOptionsTestHelper<T extends GDALOptions<T>> extends CommonOptio
         super(command, classBeingTested);
     }
 
-    protected void configureOptions(ArgsEnum optionEnum, @Nonnull T options) {
+    protected void configureOptions(ArgsEnum optionEnum, T options) {
         switch (optionEnum) {
             case creationOptions:
                 options.addCreationOption("COMPRESS", "NONE");
@@ -39,7 +37,7 @@ public class GDALOptionsTestHelper<T extends GDALOptions<T>> extends CommonOptio
                 .collect(Collectors.toList());
     }
 
-    protected void checkCommand(@Nonnull T options, List<String> expected) {
+    protected void checkCommand(T options, List<String> expected) {
         List<String> actual = List.of(options.generateCommand(
                 "DummyFormat",
                 CommonOptionsTestHelper.TEST_SOURCE,

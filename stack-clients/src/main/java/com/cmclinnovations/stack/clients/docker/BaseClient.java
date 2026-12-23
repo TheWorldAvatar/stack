@@ -3,8 +3,6 @@ package com.cmclinnovations.stack.clients.docker;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.annotation.Nonnull;
-
 import com.cmclinnovations.stack.clients.core.EndpointConfig;
 
 abstract class BaseClient {
@@ -18,7 +16,7 @@ abstract class BaseClient {
                         dummy -> DockerConfigHandler.readEndpointConfig(otherContainerName, otherEndpointConfigClass)));
     }
 
-    public static final <F extends @Nonnull EndpointConfig> void writeEndpointConfig(F endpointConfig) {
+    public static final <F extends EndpointConfig> void writeEndpointConfig(F endpointConfig) {
         endpointsConfigs.remove(endpointConfig.getName());
         DockerConfigHandler.writeEndpointConfig(endpointConfig);
     }

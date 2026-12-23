@@ -1,7 +1,5 @@
 package com.cmclinnovations.stack.clients.core;
 
-import javax.annotation.Nonnull;
-
 import com.cmclinnovations.stack.clients.docker.ContainerClient;
 import com.cmclinnovations.stack.clients.docker.DockerConfigHandler;
 
@@ -10,7 +8,7 @@ public abstract class ClientWithEndpoint<E extends EndpointConfig> extends Conta
     private final String containerName;
     private final Class<E> endpointConfigClass;
 
-    protected ClientWithEndpoint(String containerName, Class<@Nonnull E> endpointConfigClass) {
+    protected ClientWithEndpoint(String containerName, Class<E> endpointConfigClass) {
         this.containerName = containerName;
         this.endpointConfigClass = endpointConfigClass;
     }

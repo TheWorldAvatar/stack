@@ -1,7 +1,5 @@
 package com.cmclinnovations.stack.clients.geoserver;
 
-import javax.annotation.Nonnull;
-
 import com.cmclinnovations.stack.clients.utils.FileUtils;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -13,8 +11,8 @@ public class GeoserverOtherStaticFile {
 
     @JsonCreator
     private GeoserverOtherStaticFile(
-            @JsonProperty(value = "source", required = true) @Nonnull String source,
-            @JsonProperty(value = "target", required = true) @Nonnull String target) {
+            @JsonProperty(value = "source", required = true) String source,
+            @JsonProperty(value = "target", required = true) String target) {
 
         FileUtils.checkPathIsRelative(source, "source");
         FileUtils.checkPathIsRelative(target, "target");

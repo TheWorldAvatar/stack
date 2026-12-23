@@ -1,4 +1,6 @@
 services:
-  stack-data-uploader:
+  tests:
+    image: ghcr.io/theworldavatar/stack-data-uploader:tests
     build:
+      context: .
       target: test

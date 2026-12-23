@@ -138,7 +138,7 @@ public class GeoServerClient extends ClientWithEndpoint<RESTEndpointConfig> {
             logger.info("GeoServer style '{}:{}' already exists.", workspaceName, name);
         } else {
             if (manager.getPublisher().publishStyleInWorkspace(workspaceName,
-                    Path.of("/inputs/config").resolve(style.getFile()).toFile(), name)) {
+                    StackClient.STACK_CONFIG_DIR.resolve(style.getFile()).toFile(), name)) {
                 logger.info("GeoServer style '{}:{}' created.", workspaceName, name);
             } else {
                 throw new RuntimeException("GeoServer style '" + workspaceName + ":" + name
@@ -160,7 +160,7 @@ public class GeoServerClient extends ClientWithEndpoint<RESTEndpointConfig> {
         Path legendPath = getStyleDirectory(workspaceName);
 
         if (legend.getFile() != null) {
-            Path sourcePath = Path.of("/inputs/config").resolve(legend.getFile());
+            Path sourcePath = StackClient.STACK_CONFIG_DIR.resolve(legend.getFile());
             Path targetPath = legendPath.resolve(legend.getFile());
             try {
                 if (hasLocalGeoServerDataMount()) {

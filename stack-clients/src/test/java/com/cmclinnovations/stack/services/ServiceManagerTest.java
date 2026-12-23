@@ -1,13 +1,13 @@
 package com.cmclinnovations.stack.services;
 
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 public class ServiceManagerTest {
     private static ServiceManager manager;
 
-    @BeforeClass
+    @BeforeAll
     public static void constructFromFiles() {
 
         manager = new ServiceManager();
@@ -15,7 +15,7 @@ public class ServiceManagerTest {
 
     @Test
     public void testGetServiceConfig() {
-        Assert.assertNotNull(manager.getServiceConfig("postgis"));
-        Assert.assertNotNull(manager.getServiceConfig("blazegraph"));
+        Assertions.assertNotNull(manager.getServiceConfig("postgis"));
+        Assertions.assertNotNull(manager.getServiceConfig("blazegraph"));
     }
 }

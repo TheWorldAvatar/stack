@@ -7,20 +7,20 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.SystemUtils;
-import org.junit.AfterClass;
-import org.junit.Assert;
-import org.junit.Assume;
-import org.junit.BeforeClass;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
-import org.junit.rules.TestName;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.command.PullImageCmd;
@@ -30,18 +30,15 @@ import com.github.dockerjava.api.command.StartContainerCmd;
 
 public class DockerClientTest {
 
-    @Rule
-    public TemporaryFolder tempFolder = new TemporaryFolder();
-
-    @Rule
-    public TestName testName = new TestName();
+    @TempDir
+    Path tempDir;
 
     private static final String TEST_MESSAGE = "testing123\n";
 
     private static DockerClient dockerAPI;
     private static String containerId;
 
-    @BeforeClass
+    @BeforeAll
     public static void setup() {
         dockerAPI = DockerClient.getInstance();
 
@@ -49,7 +46,7 @@ public class DockerClientTest {
 
         com.github.dockerjava.api.DockerClient dockerClient = dockerAPI.getInternalClient();
 
-        if (dockerClient.listImagesCmd().withImageNameFilter(image).exec().isEmpty()) {
+        if (dockerClient.listImagesCmd().withReferenceFilter(image).exec().isEmpty()) {
             // No image with the requested image ID, so try to pull image
             try (PullImageCmd pullImageCmd = dockerClient.pullImageCmd(image)) {
                 pullImageCmd
@@ -71,7 +68,7 @@ public class DockerClientTest {
         }
     }
 
-    @AfterClass
+    @AfterAll
     public static void tearDown() {
         if (null != dockerAPI && null != containerId) {
             try (RemoveContainerCmd removeContainerCmd = dockerAPI.getInternalClient()
@@ -84,89 +81,89 @@ public class DockerClientTest {
     }
 
     @Test
-    public void dirTest() {
-        String remoteDir = "/" + testName.getMethodName() + "/dir";
+    public void dirTest(TestInfo testInfo) {
+        String remoteDir = "/" + testInfo.getTestMethod().orElseThrow().getName() + "/dir";
 
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteDir));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteDir));
         dockerAPI.makeDir(containerId, remoteDir);
-        Assert.assertTrue(dockerAPI.directoryExists(containerId, remoteDir));
+        Assertions.assertTrue(dockerAPI.directoryExists(containerId, remoteDir));
         dockerAPI.deleteDirectory(containerId, remoteDir);
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteDir));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteDir));
     }
 
     @Test
-    public void testSendFilesContent() {
-        String remoteBaseDir = "/" + testName.getMethodName() + "/";
+    public void testSendFilesContent(TestInfo testInfo) {
+        String remoteBaseDir = "/" + testInfo.getTestMethod().orElseThrow().getName() + "/";
         String filename = "file.txt";
         String filePath = remoteBaseDir + filename;
 
-        Assert.assertFalse(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertFalse(dockerAPI.fileExists(containerId, filePath));
         dockerAPI.sendFilesContent(containerId, Map.of(filename, TEST_MESSAGE.getBytes()), remoteBaseDir);
-        Assert.assertTrue(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, filePath));
         dockerAPI.deleteFile(containerId, filePath);
-        Assert.assertFalse(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertFalse(dockerAPI.fileExists(containerId, filePath));
     }
 
     @Test
-    public void testSendFileContent() {
-        String remoteBaseDir = "/" + testName.getMethodName() + "/";
+    public void testSendFileContent(TestInfo testInfo) {
+        String remoteBaseDir = "/" + testInfo.getTestMethod().orElseThrow().getName() + "/";
         String filename = "file.txt";
         String filePath = remoteBaseDir + filename;
 
-        Assert.assertFalse(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertFalse(dockerAPI.fileExists(containerId, filePath));
         dockerAPI.sendFileContent(containerId, Path.of(filePath), TEST_MESSAGE.getBytes());
-        Assert.assertTrue(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, filePath));
         dockerAPI.deleteFile(containerId, filePath);
-        Assert.assertFalse(dockerAPI.fileExists(containerId, filePath));
+        Assertions.assertFalse(dockerAPI.fileExists(containerId, filePath));
     }
 
     @Test
-    public void testSendFiles() throws IOException {
-        String remoteBaseDir = "/" + testName.getMethodName() + "/";
+    public void testSendFiles(TestInfo testInfo) throws IOException {
+        String remoteBaseDir = "/" + testInfo.getTestMethod().orElseThrow().getName() + "/";
         String dir1 = "testfolder/";
         String dir2 = "testfolder2/";
 
-        File testDir2 = tempFolder.newFolder(dir1, dir2);
+        File testDir2 = Files.createDirectories(tempDir.resolve(dir1).resolve(dir2)).toFile();
         File testFile2_1 = createFile(testDir2, "testFile2.1.txt", "Test text 2.1");
         createFile(testDir2, "testFile2.2.txt", "Test text 2.2");
         File testDir1 = testDir2.getParentFile();
         File testFile1 = createFile(testDir1, "testFile1.txt", "Test text 1");
 
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir + dir1 + dir2));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir + dir1 + dir2));
 
-        Path rootPath = tempFolder.getRoot().toPath();
+        Path rootPath = tempDir;
         dockerAPI.sendFiles(containerId,
                 rootPath.toString(), List.of(
-                        tempFolder.getRoot().toPath().relativize(testFile1.toPath()).toString(),
-                        tempFolder.getRoot().toPath().relativize(testFile2_1.toPath()).toString()),
+                        rootPath.relativize(testFile1.toPath()).toString(),
+                        rootPath.relativize(testFile2_1.toPath()).toString()),
                 remoteBaseDir);
 
-        Assert.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + "testFile1.txt"));
-        Assert.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.1.txt"));
-        Assert.assertFalse(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.2.txt"));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + "testFile1.txt"));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.1.txt"));
+        Assertions.assertFalse(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.2.txt"));
         dockerAPI.deleteDirectory(containerId, remoteBaseDir);
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir));
     }
 
     @Test
-    public void testSendFolder() throws IOException {
-        String remoteBaseDir = "/" + testName.getMethodName() + "/";
+    public void testSendFolder(TestInfo testInfo) throws IOException {
+        String remoteBaseDir = "/" + testInfo.getTestMethod().orElseThrow().getName() + "/";
         String dir1 = "testfolder/";
         String dir2 = "testfolder2/";
 
-        File testDir2 = tempFolder.newFolder(dir1, dir2);
+        File testDir2 = Files.createDirectories(tempDir.resolve(dir1).resolve(dir2)).toFile();
         createFile(testDir2, "testFile2.1.txt", "Test text 2.1");
         createFile(testDir2, "testFile2.2.txt", "Test text 2.2");
         File testDir1 = testDir2.getParentFile();
         createFile(testDir1, "testFile1.txt", "Test text 1");
 
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir + dir1 + dir2));
-        dockerAPI.sendFolder(containerId, tempFolder.getRoot().toString(), remoteBaseDir);
-        Assert.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.1.txt"));
-        Assert.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.2.txt"));
-        Assert.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + "testFile1.txt"));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir + dir1 + dir2));
+        dockerAPI.sendFolder(containerId, tempDir.toString(), remoteBaseDir);
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.1.txt"));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + dir2 + "testFile2.2.txt"));
+        Assertions.assertTrue(dockerAPI.fileExists(containerId, remoteBaseDir + dir1 + "testFile1.txt"));
         dockerAPI.deleteDirectory(containerId, remoteBaseDir);
-        Assert.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir));
+        Assertions.assertFalse(dockerAPI.directoryExists(containerId, remoteBaseDir));
     }
 
     private File createFile(File dir, String filename, String data) throws IOException {
@@ -177,17 +174,17 @@ public class DockerClientTest {
 
     @Test
     public void testExecuteCommandSimpleTrue() {
-        Assert.assertEquals(0, dockerAPI.getCommandErrorCode(dockerAPI.executeSimpleCommand(containerId, "true")));
+        Assertions.assertEquals(0, dockerAPI.getCommandErrorCode(dockerAPI.executeSimpleCommand(containerId, "true")));
     }
 
     @Test
     public void testExecuteCommandSimpleFalse() {
-        Assert.assertEquals(1, dockerAPI.getCommandErrorCode(dockerAPI.executeSimpleCommand(containerId, "false")));
+        Assertions.assertEquals(1, dockerAPI.getCommandErrorCode(dockerAPI.executeSimpleCommand(containerId, "false")));
     }
 
     @Test
     public void testExecuteLongCommand() {
-        Assert.assertEquals(0, dockerAPI
+        Assertions.assertEquals(0, dockerAPI
                 .getCommandErrorCode(dockerAPI.createComplexCommand(containerId, "sh", "-c", "sleep 2 && true")
                         .withEvaluationTimeout(1).exec()));
     }
@@ -203,15 +200,14 @@ public class DockerClientTest {
                 .withHereDocument(TEST_MESSAGE)
                 .exec();
 
-        Assert.assertEquals(TEST_MESSAGE, outputStream.toString());
+        Assertions.assertEquals(TEST_MESSAGE, outputStream.toString());
     }
 
     @Test
     public void testExecuteCommandIOFromString() {
 
-        Assume.assumeFalse(
-                "Passing a non-null value to ComplexCommand::withInputStream doesn't work when calling Docker via the Windows named pipe.",
-                SystemUtils.IS_OS_WINDOWS);
+        Assumptions.assumeFalse(SystemUtils.IS_OS_WINDOWS,
+                "Passing a non-null value to ComplexCommand::withInputStream doesn't work when calling Docker via the Windows named pipe.");
 
         ByteArrayInputStream inputStream = new ByteArrayInputStream(TEST_MESSAGE.getBytes());
 
@@ -223,15 +219,14 @@ public class DockerClientTest {
                 .withErrorStream(outputStream)
                 .exec();
 
-        Assert.assertEquals(TEST_MESSAGE, outputStream.toString());
+        Assertions.assertEquals(TEST_MESSAGE, outputStream.toString());
     }
 
     @Test
     public void testExecuteCommandIOFromFile() {
 
-        Assume.assumeFalse(
-                "Passing a non-null value to ComplexCommand::withInputStream doesn't work when calling Docker via the Windows named pipe.",
-                SystemUtils.IS_OS_WINDOWS);
+        Assumptions.assumeFalse(SystemUtils.IS_OS_WINDOWS,
+                "Passing a non-null value to ComplexCommand::withInputStream doesn't work when calling Docker via the Windows named pipe.");
 
         InputStream inputStream = DockerClientTest.class.getResourceAsStream("testFile.txt");
 
@@ -245,7 +240,7 @@ public class DockerClientTest {
 
         String result = outputStream.toString();
         String expected = "1.abcd\n2.efdh\n3.abcd\n";
-        Assert.assertEquals(expected, result);
+        Assertions.assertEquals(expected, result);
     }
 
 }

@@ -1,41 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<!--
-    This Log4J2 configuration should be used in DEVELOPMENT and debugging
-    environments and logs with a minimum level of DEBUG.
--->    
-
-<!-- Give configuration a name and set level for internal Log4J events -->
-<Configuration name="JPS Development Configuration" status="WARN" >
+<Configuration name="StackClients" status="WARN">
     <Appenders>
-        <!-- Logs to a file, archiving that log if it hits the size limit -->
-        <RollingFile
-            name="RollingFile" 
-            fileName="${sys:user.home}/.jps/logs/jps.log"
-            filePattern="${sys:user.home}/.jps/logs/jps-$${date:yyyy-MM}/app-%d{yyyy-MM-dd}-%i.log.gz">
-            
-            <PatternLayout>
-                <Pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} (%c{1})[%t] %p - %m%n</Pattern>
-            </PatternLayout>
-            <Policies>
-                <TimeBasedTriggeringPolicy />
-                <SizeBasedTriggeringPolicy size="250 MB"/>
-            </Policies>
-        </RollingFile>
-
-        <!-- Logs to standard out -->
-        <Console
-            name="Console"
-            target="SYSTEM_OUT">
-            
-            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} (%c{1})[%t] %p - %m%n"/>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5p %c{1.} - %m%n"/>
         </Console>
     </Appenders>
 
     <Loggers>
-        <!-- Sets the minimum logging level and adds appenders -->
-        <Root level="DEBUG">
-            <AppenderRef ref="RollingFile"/>
+        <!-- Verbose even at DEBUG: dumps full request/response bodies. -->
+        <Logger name="org.apache.http.wire" level="WARN"/>
+        <Logger name="httpclient.wire" level="WARN"/>
+        <Logger name="org.apache.http.impl.conn" level="WARN"/>
+        <Logger name="org.apache.commons.httpclient" level="WARN"/>
+        <Logger name="org.eclipse.rdf4j.http.client" level="INFO"/>
+
+        <Root level="${env:STACK_LOG_LEVEL:-INFO}">
             <AppenderRef ref="Console"/>
         </Root>
     </Loggers>

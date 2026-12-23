@@ -67,7 +67,8 @@ public final class ServiceManager {
 
     public String loadConfig(URL url) throws IOException {
         String serviceName = FileUtils.getFileNameWithoutExtension(url);
-        serviceConfigs.put(serviceName, objectMapper.readValue(url, ServiceConfig.class));
+        serviceConfigs.put(serviceName,
+                objectMapper.readValue(url.openConnection().getInputStream(), ServiceConfig.class));
         return serviceName;
     }
 
@@ -104,7 +105,7 @@ public final class ServiceManager {
                             .findFirst();
 
                     newServiceConfig = objectMapper
-                            .readValue(configFile.get().toURL(), ServiceConfig.class);
+                            .readValue(configFile.get().toURL().openConnection().getInputStream(), ServiceConfig.class);
 
                 } catch (IOException | URISyntaxException | NoSuchElementException ex) {
                     throw new RuntimeException("Failed to load default service config '" + oldServiceName + "'.", ex);
@@ -164,7 +165,8 @@ public final class ServiceManager {
         if (newService instanceof ContainerService) {
             ContainerService newContainerService = (ContainerService) newService;
 
-            DockerService dockerService = getOrInitialiseService(stackName, StackClient.getContainerEngineName());
+            DockerService dockerService = getOrInitialiseService(stackName, StackClient.getContainerEngineName(),
+                    DockerService.class);
             dockerService.doPreStartUpConfiguration(newContainerService);
 
             dockerService.writeEndpointConfigs(newContainerService);
@@ -173,7 +175,8 @@ public final class ServiceManager {
             }
             dockerService.doEveryTimePostStartUpConfiguration(newContainerService);
             if (!NginxService.TYPE.equals(serviceName)) {
-                ReverseProxyService reverseProxyService = getOrInitialiseService(stackName, NginxService.TYPE);
+                ReverseProxyService reverseProxyService = getOrInitialiseService(stackName, NginxService.TYPE,
+                        ReverseProxyService.class);
                 reverseProxyService.addService(newContainerService);
             }
         }
@@ -183,15 +186,15 @@ public final class ServiceManager {
         return typeClass.cast(newService);
     }
 
-    <S extends Service> S getService(String otherServiceName) {
-        return (S) services.get(otherServiceName);
+    <S extends Service> S getService(String otherServiceName, Class<S> serviceClass) {
+        return serviceClass.cast(services.get(otherServiceName));
     }
 
-    <S extends Service> S getOrInitialiseService(String stackName, String otherServiceName) {
+    <S extends Service> S getOrInitialiseService(String stackName, String otherServiceName, Class<S> serviceClass) {
         if (!services.containsKey(otherServiceName)) {
             initialiseService(stackName, otherServiceName);
         }
-        return getService(otherServiceName);
+        return getService(otherServiceName, serviceClass);
     }
 
     public void initialiseAllUserServices(String stackName) {
@@ -199,7 +202,8 @@ public final class ServiceManager {
     }
 
     public void removeService(String stackName, String serviceName) {
-        DockerService dockerService = getOrInitialiseService(stackName, StackClient.getContainerEngineName());
+        DockerService dockerService = getOrInitialiseService(stackName, StackClient.getContainerEngineName(),
+                DockerService.class);
         dockerService.removeService(serviceName);
     }
 

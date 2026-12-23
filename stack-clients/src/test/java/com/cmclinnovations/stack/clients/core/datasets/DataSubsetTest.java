@@ -2,8 +2,6 @@ package com.cmclinnovations.stack.clients.core.datasets;
 
 import java.util.stream.Stream;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -32,7 +30,7 @@ class DataSubsetTest {
 
     @ParameterizedTest
     @MethodSource("getArgsForRasterTests")
-    <T extends GDALOptions<T>> void testRasterParse(String json, @Nonnull T expectedOptions)
+    <T extends GDALOptions<T>> void testRasterParse(String json, T expectedOptions)
             throws JsonProcessingException {
         ObjectMapper mapper = JsonHelper.getMapper();
         Raster dataSubset = mapper.readValue(formatJson(json), Raster.class);

@@ -3,7 +3,7 @@
         "Name": "volume-populator",
         "TaskTemplate": {
             "ContainerSpec": {
-                "Image": "docker.io/busybox:latest",
+                "Image": "dhi.io/busybox:1-alpine3.23",
                 "Env": [
                     "HOST_DIR=/hostDirs/.",
                     "VOLUME_DIR=/volumes"

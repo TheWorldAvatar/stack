@@ -7,8 +7,7 @@ import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import javax.annotation.Nonnull;
-
+import com.cmclinnovations.stack.clients.core.StackClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
@@ -18,19 +17,19 @@ public class JsonHelper {
     private JsonHelper() {
     }
 
-    @Nonnull
     public static final ObjectMapper getMapper() {
         return JsonMapper.builder().findAndAddModules().build();
     }
 
     public static final String handleFileValues(String value) {
         if (null != value && value.startsWith("@")) {
-            String file = value.substring(1);
+            Path file = Path.of(value.substring(1)
+                    .replaceFirst("^/inputs/", StackClient.STACK_INPUTS_DIR.toString().replace("\\", "/") + "/"))
+                    .toAbsolutePath();
             try {
-                value = Files.readString(Path.of(file));
+                value = Files.readString(file);
             } catch (IOException ex) {
-                throw new RuntimeException(
-                        "Failed to read file '" + Path.of(file).toAbsolutePath().toString() + "'.", ex);
+                throw new RuntimeException("Failed to read file '" + file + "'.", ex);
             }
         }
         return value;

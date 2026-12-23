@@ -135,7 +135,7 @@ public class DockerService extends AbstractService
         List<Config> existingStackConfigs = dockerClient.getConfigs();
 
         try {
-            Files.walkFileTree(Path.of("/inputs/config"), new SimpleFileVisitor<Path>() {
+            Files.walkFileTree(StackClient.STACK_CONFIG_DIR, new SimpleFileVisitor<Path>() {
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {

@@ -1,11 +1,9 @@
 package com.cmclinnovations.stack.clients.core;
 
-import java.net.URL;
+import java.io.InputStream;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-
-import javax.annotation.Nonnull;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -34,19 +32,19 @@ class OptionTest {
     @ParameterizedTest(name = "{index}. {1}: {0} -> {2}")
     @MethodSource("getArgs")
     void parseString(String json, String name, List<String> expected) {
-        ThrowingSupplier<@Nonnull Option> supplier = () -> mapper.readValue(json, Option.class);
+        ThrowingSupplier<Option> supplier = () -> mapper.readValue(json, Option.class);
         parseAndCompare(expected, supplier);
     }
 
     @ParameterizedTest(name = "{index}. {1}: OptionTest/{1}.json -> {2}")
     @MethodSource("getArgs")
     void parseFile(String unused, String name, List<String> expected) {
-        URL jsonFile = OptionTest.class.getResource("OptionTest/" + name + ".json");
-        ThrowingSupplier<@Nonnull Option> supplier = () -> mapper.readValue(jsonFile, Option.class);
+        InputStream jsonFile = OptionTest.class.getResourceAsStream("OptionTest/" + name + ".json");
+        ThrowingSupplier<Option> supplier = () -> mapper.readValue(jsonFile, Option.class);
         parseAndCompare(expected, supplier);
     }
 
-    private void parseAndCompare(List<String> expected, ThrowingSupplier<@Nonnull Option> supplier) {
+    private void parseAndCompare(List<String> expected, ThrowingSupplier<Option> supplier) {
         List<String> actual = Assertions.assertDoesNotThrow(supplier).getOptionList();
         Assertions.assertEquals(expected, actual);
     }
@@ -61,7 +59,7 @@ class OptionTest {
 
     @Test
     void arrayOfOptionsFile() {
-        URL jsonFile = OptionTest.class.getResource("OptionTest/arrayOfOptions.json");
+        InputStream jsonFile = OptionTest.class.getResourceAsStream("OptionTest/arrayOfOptions.json");
 
         ThrowingSupplier<List<Option>> supplier = () -> mapper.readValue(jsonFile, new TypeReference<List<Option>>() {
         });

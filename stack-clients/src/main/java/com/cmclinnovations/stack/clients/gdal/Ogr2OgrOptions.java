@@ -24,6 +24,11 @@ public class Ogr2OgrOptions extends CommonOptions<Ogr2OgrOptions> {
         super("ogr2ogr");
     }
 
+    @Override
+    protected Ogr2OgrOptions self() {
+        return this;
+    }
+
     public Ogr2OgrOptions addDatasetCreationOption(String name, String value) {
         datasetCreationOptions.put(name, value);
         return this;

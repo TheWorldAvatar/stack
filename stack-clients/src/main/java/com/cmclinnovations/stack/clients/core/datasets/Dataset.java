@@ -139,7 +139,7 @@ public class Dataset extends AbstractDataObject {
     }
 
     public Path getDirectory() {
-        return Path.of("/inputs", "data").resolve(datasetDirectory.orElse(Path.of(name)));
+        return StackClient.STACK_DATA_DIR.resolve(datasetDirectory.orElse(Path.of(name)));
     }
 
     public String getDatabase() {

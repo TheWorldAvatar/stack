@@ -3,8 +3,8 @@ package com.cmclinnovations.stack.services;
 import java.io.IOException;
 import java.net.ConnectException;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
@@ -58,11 +58,11 @@ public final class GeoServerService extends ContainerService {
 
         try {
             geoserverEndpointConfig = new RESTEndpointConfig("geoserver",
-                    new URL("http", getHostName(), 8080, "/geoserver/"),
+                    new URI("http", null, getHostName(), 8080, "/geoserver/", null, null).toURL(),
                     ADMIN_USERNAME, passwordFile);
 
             addEndpointConfig(geoserverEndpointConfig);
-        } catch (MalformedURLException ex) {
+        } catch (MalformedURLException | URISyntaxException ex) {
             throw new RuntimeException("Failed to construct URL for GeoServer config file.", ex);
         }
     }
@@ -85,10 +85,10 @@ public final class GeoServerService extends ContainerService {
     private Builder createRequestBuilder(String path) {
         try {
             return HttpRequest
-                    .newBuilder(new URL("http", getHostName(), 8080, "/geoserver/rest/" + path).toURI())
+                    .newBuilder(new URI("http", null, getHostName(), 8080, "/geoserver/rest/" + path, null, null))
                     .header("Authorization", "basic " + DEFAULT_AUTHORIZATION)
                     .header("accept", "application/json");
-        } catch (MalformedURLException | URISyntaxException ex) {
+        } catch (URISyntaxException ex) {
             throw new RuntimeException("Failed to construct URL for updating GeoServer.", ex);
         }
     }
@@ -174,13 +174,14 @@ public final class GeoServerService extends ContainerService {
         HttpRequest passwordPutRequest;
         try {
             passwordPutRequest = HttpRequest
-                    .newBuilder(new URL("http", getHostName(), 8080, "/geoserver/rest/security/self/password").toURI())
+                    .newBuilder(new URI("http", null, getHostName(), 8080, "/geoserver/rest/security/self/password",
+                            null, null))
                     .header("Authorization", "basic " + DEFAULT_AUTHORIZATION)
                     .header("accept", "application/json")
                     .header("content-type", "application/json")
                     .PUT(BodyPublishers.ofString("{\"newPassword\": \"" + password + "\"}"))
                     .build();
-        } catch (MalformedURLException | URISyntaxException ex) {
+        } catch (URISyntaxException ex) {
             throw new RuntimeException("Failed to construct URL for updating GeoServer password.", ex);
         }
 

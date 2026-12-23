@@ -1,22 +1,18 @@
 package com.github.dockerjava.jaxrs;
 
 import java.net.URI;
+import java.nio.file.Path;
 
-import javax.ws.rs.client.Client;
-
-import org.apache.http.client.config.RequestConfig;
-import org.apache.http.config.Registry;
-import org.apache.http.config.RegistryBuilder;
-import org.apache.http.conn.socket.ConnectionSocketFactory;
-import org.apache.http.conn.socket.PlainConnectionSocketFactory;
-import org.apache.http.impl.conn.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
 import org.glassfish.jersey.CommonProperties;
-import org.glassfish.jersey.apache.connector.ApacheClientProperties;
-import org.glassfish.jersey.apache.connector.ApacheConnectorProvider;
+import org.glassfish.jersey.apache5.connector.Apache5ClientProperties;
+import org.glassfish.jersey.apache5.connector.Apache5ConnectorProvider;
 import org.glassfish.jersey.client.ClientConfig;
 
 import io.theworldavatar.swagger.podman.ApiClient;
-import com.github.dockerjava.jaxrs.filter.ResponseStatusExceptionFilter;
+import jakarta.ws.rs.client.Client;
 
 final public class ApiClientExtension extends ApiClient {
 
@@ -24,22 +20,7 @@ final public class ApiClientExtension extends ApiClient {
     private final URI dockerHost;
 
     public ApiClientExtension(URI dockerHost) {
-        this.connManager = new PoolingHttpClientConnectionManager(getSchemeRegistry(dockerHost)) {
-
-            @Override
-            public void close() {
-                super.shutdown();
-            }
-
-            @Override
-            public void shutdown() {
-                // Disable shutdown of the pool. This will be done later, when this factory is
-                // closed
-                // This is a workaround for finalize method on jerseys ClientRuntime which
-                // closes the client and shuts down the connection pool when it is garbage
-                // collected
-            }
-        };
+        this.connManager = PoolingHttpClientConnectionManagerBuilder.create().build();
         this.dockerHost = dockerHost;
 
         httpClient = super.buildHttpClient(debugging);
@@ -52,7 +33,7 @@ final public class ApiClientExtension extends ApiClient {
 
     @Override
     protected void performAdditionalClientConfiguration(ClientConfig clientConfig) {
-        clientConfig.connectorProvider(new ApacheConnectorProvider());
+        clientConfig.connectorProvider(new Apache5ConnectorProvider());
         clientConfig.property(CommonProperties.FEATURE_AUTO_DISCOVERY_DISABLE, true);
 
         clientConfig.register(new ResponseStatusExceptionFilter());
@@ -61,21 +42,19 @@ final public class ApiClientExtension extends ApiClient {
 
         switch (dockerHost.getScheme()) {
             case "unix":
+                // HttpClient 5 connects to the Unix domain socket directly, whatever host
+                // the request URI names
+                requestConfigBuilder.setUnixDomainSocket(Path.of(dockerHost.getPath()));
                 break;
             default:
                 throw new IllegalArgumentException("Unsupported protocol scheme: " + dockerHost);
         }
 
-        clientConfig.property(ApacheClientProperties.CONNECTION_MANAGER, connManager);
+        clientConfig.property(Apache5ClientProperties.CONNECTION_MANAGER, connManager);
+        // Stop Jersey closing the pool when its ClientRuntime is closed or garbage
+        // collected
+        clientConfig.property(Apache5ClientProperties.CONNECTION_MANAGER_SHARED, true);
 
-        clientConfig.property(ApacheClientProperties.REQUEST_CONFIG, requestConfigBuilder.build());
-    }
-
-    private Registry<ConnectionSocketFactory> getSchemeRegistry(URI originalUri) {
-        RegistryBuilder<ConnectionSocketFactory> registryBuilder = RegistryBuilder.create();
-
-        registryBuilder.register("http", PlainConnectionSocketFactory.getSocketFactory());
-        registryBuilder.register("unix", new UnixConnectionSocketFactory(originalUri));
-        return registryBuilder.build();
+        clientConfig.property(Apache5ClientProperties.REQUEST_CONFIG, requestConfigBuilder.build());
     }
 }

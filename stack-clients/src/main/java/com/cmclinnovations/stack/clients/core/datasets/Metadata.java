@@ -6,8 +6,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 
-import javax.annotation.Nonnull;
-
 import org.eclipse.rdf4j.sparqlbuilder.core.Prefix;
 import org.eclipse.rdf4j.sparqlbuilder.core.SparqlBuilder;
 import org.eclipse.rdf4j.sparqlbuilder.graphpattern.TriplePattern;
@@ -38,11 +36,11 @@ class Metadata {
         return prefixList;
     }
 
-    Optional<@Nonnull TriplePattern> getTriplePatterns() {
+    Optional<TriplePattern> getTriplePatterns() {
         return getTriplePatterns(null);
     }
 
-    Optional<@Nonnull TriplePattern> getTriplePatterns(String varName) {
+    Optional<TriplePattern> getTriplePatterns(String varName) {
 
         return triplePatterns
                 // Remove blank entry

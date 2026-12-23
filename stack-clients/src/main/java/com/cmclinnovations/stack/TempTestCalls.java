@@ -27,21 +27,21 @@ public class TempTestCalls {
         String rasterDatabase = "rasters";
         postGISClient.createDatabase(rasterDatabase);
         gdalClient.uploadRasterFilesToPostGIS(rasterDatabase, PostGISClient.DEFAULT_SCHEMA_NAME, "elevation",
-                "/inputs/data/rasters",
+                StackClient.STACK_DATA_DIR.resolve("rasters").toString(),
                 new GDALTranslateOptions(), new MultidimSettings(), false);
         String databaseName = "test_database";
-        String filePath = "/inputs/data/031WAF112.json";
+        Path filePath = StackClient.STACK_DATA_DIR.resolve("031WAF112.json");
 
         try {
             postGISClient.createDatabase(databaseName);
             postGISClient.createDatabase(databaseName);
 
-            String fileContents = Files.readString(Path.of(filePath));
+            String fileContents = Files.readString(filePath);
             gdalClient.uploadVectorStringToPostGIS(databaseName, PostGISClient.DEFAULT_SCHEMA_NAME, "layer_from_string",
                     fileContents, new Ogr2OgrOptions().setSridIn("EPSG:4326"), false);
 
             gdalClient.uploadVectorFileToPostGIS(databaseName, PostGISClient.DEFAULT_SCHEMA_NAME, "layer_from_file",
-                    filePath, new Ogr2OgrOptions(), true);
+                    filePath.toString(), new Ogr2OgrOptions(), true);
 
             gdalClient.uploadVectorURLToPostGIS(databaseName, PostGISClient.DEFAULT_SCHEMA_NAME, "layer_from_url",
                     "http://environment.data.gov.uk/flood-monitoring/id/floodAreas/031WAF112/polygon",

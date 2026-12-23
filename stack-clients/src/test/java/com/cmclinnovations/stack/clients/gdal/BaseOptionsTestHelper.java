@@ -4,8 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.InvocationTargetException;
 
-import javax.annotation.Nonnull;
-
 import org.junit.jupiter.api.Assertions;
 
 import com.cmclinnovations.stack.clients.utils.JsonHelper;
@@ -24,10 +22,9 @@ public abstract class BaseOptionsTestHelper<T extends CommonOptions<T>> {
         return command;
     }
 
-    protected abstract void configureOptions(ArgsEnum optionEnum, @Nonnull T options);
+    protected abstract void configureOptions(ArgsEnum optionEnum, T options);
 
-    protected final T createOptions(@Nonnull ArgsEnum argsEnum) {
-        @Nonnull
+    protected final T createOptions(ArgsEnum argsEnum) {
         T options;
         String name = argsEnum.name();
         int index = name.lastIndexOf("File");
@@ -48,7 +45,7 @@ public abstract class BaseOptionsTestHelper<T extends CommonOptions<T>> {
         return options;
     }
 
-    private static final <T> @Nonnull T getOptionsFromFile(String name, Class<T> classBeingTested) {
+    private static final <T> T getOptionsFromFile(String name, Class<T> classBeingTested) {
         T options;
         String filename = name + ".json";
         try (InputStream is = CommonOptionsTest.class.getResourceAsStream(filename)) {
