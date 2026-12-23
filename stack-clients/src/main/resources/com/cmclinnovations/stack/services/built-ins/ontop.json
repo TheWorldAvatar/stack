@@ -4,7 +4,7 @@
         "Name": "ontop",
         "TaskTemplate": {
             "ContainerSpec": {
-                "Image": "docker.io/ontop/ontop:5.5.0",
+                "Image": "ghcr.io/theworldavatar/ontop/ontop:5.6.0-sync-fix",
                 "Env": [
                     "ONTOP_MAPPING_FILE=/ontop/ontop.obda",
                     "ONTOP_ONTOLOGY_FILE=/ontop/ontology.ttl",
