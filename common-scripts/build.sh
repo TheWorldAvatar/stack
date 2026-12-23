@@ -20,9 +20,10 @@ if [[ -f "docker-compose-build-test.yml" ]]; then
     ${COMPOSE_EXECUTABLE} -f docker-compose-build-test.yml run --rm tests
 fi
 
+# Build the images ("ARG CACHEBUST=1" can be added before a command in the Dockerfile to force it to always be rerun)
+${COMPOSE_EXECUTABLE} -f docker-compose.yml -f docker-compose-build.yml build --build-arg CACHEBUST="${CACHEBUST}" "$@"
+
 if [[ -f "docker-compose-stack.yml" ]]; then
-    # Build the images ("ARG CACHEBUST=1" can be added before a command in the Dockerfile to force it to always be rerun)
-    ${COMPOSE_EXECUTABLE} -f docker-compose.yml -f docker-compose-build.yml build --build-arg CACHEBUST="${CACHEBUST}" "$@"
     
     # Push the images to the remote repo, docker swarm works better with pushed images
     ${COMPOSE_EXECUTABLE} -f docker-compose.yml -f docker-compose-build.yml push
